@@ -4,6 +4,7 @@
 """Show a USB webcam on the Fruit Jam's DVI output, drawn with picogame.
 Press button 1 to save the current picture to /saves (the CPSAVES drive)."""
 
+import sys
 import time
 
 import board
@@ -11,12 +12,17 @@ import displayio
 import keypad
 import picodvi
 import picogame
+import supervisor
 
 import adafruit_usb_host_camera
 
 WIDTH, HEIGHT = 320, 240
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 framebuffer = picodvi.Framebuffer(
     WIDTH,
     HEIGHT,
